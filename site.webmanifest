@@ -1,0 +1,30 @@
+{
+  "name": "Dominó RD – Marcador",
+  "short_name": "Dominó RD",
+  "description": "Marcador de dominó dominicano con contador de puntos por cámara",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b6e4f",
+  "theme_color": "#0b6e4f",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "maskable-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

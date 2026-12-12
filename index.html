@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dominó RD – Marcador</title>
+<meta name="claude:search" content="Marcador de dominó estilo dominicano para dos equipos (parejas) con historial de manos, meta configurable, bonos y contador automático de puntos usando la cámara del teléfono. Pensado para iPhone, con tema claro y oscuro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b6e4f">
+<meta name="apple-mobile-web-app-title" content="Dominó RD">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f1ea;--card:#fff;--ink:#1c1b19;--mut:#7a766c;--a:#0b6e4f;--b:#b3402a;--line:#e3ded2;--btn:#1c1b19;--btnink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121411;--card:#1c1f1b;--ink:#f1efe8;--mut:#9a978c;--a:#3fcf9b;--b:#ff8a70;--line:#2d322b;--btn:#f1efe8;--btnink:#121411}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121411;--card:#1c1f1b;--ink:#f1efe8;--mut:#9a978c;--a:#3fcf9b;--b:#ff8a70;--line:#2d322b;--btn:#f1efe8;--btnink:#121411}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Helvetica Neue",sans-serif;padding:12px;max-width:520px;margin:0 auto;-webkit-tap-highlight-color:transparent}
+h1{font-size:20px;margin:4px 0 12px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;background:var(--btn);color:var(--btnink);font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.team{background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--line)}
+.team input.n{width:100%;border:0;background:transparent;color:var(--ink);font:600 15px inherit;font-family:inherit;padding:0}
+.score{font-size:64px;font-weight:800;line-height:1.05;margin:6px 0}
+.t0 .score{color:var(--a)}.t1 .score{color:var(--b)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;width:0;transition:width .3s}
+.t0 .bar i{background:var(--a)}.t1 .bar i{background:var(--b)}
+.team button{width:100%}
+.t0 button{background:var(--a);color:#fff}.t1 button{background:var(--b);color:#fff}
+.cam{width:100%;margin:12px 0}
+.win{display:none;background:var(--btn);color:var(--btnink);border-radius:14px;padding:14px;margin:12px 0;text-align:center;font-weight:700}
+h2{font-size:14px;color:var(--mut);margin:18px 4px 6px;text-transform:uppercase;letter-spacing:.05em}
+.h{display:flex;justify-content:space-between;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:5}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.panel h3{margin:0 0 10px;font-size:18px}
+input[type=number]{width:100%;font-size:36px;font-weight:700;text-align:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{padding:8px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
+canvas,video{width:100%;border-radius:14px;background:#000;display:block}
+.big{font-size:56px;font-weight:800;text-align:center;margin:8px 0}
+.note{color:var(--mut);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<h1>🎲 Dominó RD <button class="ghost" id="cfg">Ajustes</button></h1>
+
+<div class="row">
+  <div class="team t0"><input class="n" id="n0"><div class="score" id="s0">0</div><div class="bar"><i id="b0"></i></div><button data-t="0">+ Mano</button></div>
+  <div class="team t1"><input class="n" id="n1"><div class="score" id="s1">0</div><div class="bar"><i id="b1"></i></div><button data-t="1">+ Mano</button></div>
+</div>
+<div class="win" id="win"></div>
+<button class="cam" id="camBtn">📷 Contar fichas con la cámara</button>
+
+<h2>Historial</h2>
+<div id="hist"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" id="undo">Deshacer última</button><button class="ghost" id="reset">Nueva partida</button></div>
+
+<!-- Sumar puntos -->
+<div class="sheet" id="addSheet"><div class="panel">
+  <h3 id="addTitle">Puntos</h3>
+  <div class="row" id="tsel" style="margin-bottom:10px"></div>
+  <input type="number" id="pts" inputmode="numeric" min="0" placeholder="0">
+  <div class="chips" id="chips"></div>
+  <div class="row"><button class="ghost" data-close>Cancelar</button><button id="addOk">Sumar</button></div>
+</div></div>
+
+<!-- Cámara -->
+<div class="sheet" id="camSheet"><div class="panel">
+  <h3>Contar puntos</h3>
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="view" style="display:none"></canvas>
+  <p class="note" id="hint">Apunta a las fichas que quedaron, bien iluminadas y sin sombras.</p>
+  <div class="big" id="cnt" style="display:none">0</div>
+  <label>Tipo de ficha</label>
+  <div class="row"><button class="ghost" id="mDark">Puntos negros</button><button class="ghost" id="mLight">Puntos blancos</button></div>
+  <label>Sensibilidad <span id="sv"></span></label>
+  <input type="range" id="sens" min="8" max="45" value="20" style="width:100%">
+  <div class="row" style="margin-top:12px"><button id="snap">Capturar</button><button class="ghost" id="photo">Tomar foto</button></div>
+  <input type="file" id="file" accept="image/*" capture="environment" hidden>
+  <div class="row" style="margin-top:10px" id="useRow"><button class="ghost" id="minus">−1</button><button class="ghost" id="plus">+1</button><button id="use" style="flex:2">Usar este total</button></div>
+  <button class="ghost" data-close style="width:100%;margin-top:10px">Cerrar</button>
+</div></div>
+
+<!-- Ajustes -->
+<div class="sheet" id="cfgSheet"><div class="panel">
+  <h3>Ajustes</h3>
+  <label>Meta de puntos</label>
+  <div class="chips" id="goals"></div>
+  <label>Valor del bono (capicúa / chuchazo)</label>
+  <input type="number" id="bonus" inputmode="numeric">
+  <button data-close style="width:100%;margin-top:14px">Listo</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let S={names:["Nosotros","Ellos"],target:200,bonus:30,hands:[]};
+try{const x=JSON.parse(localStorage.getItem("domRD")||"null");if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem("domRD",JSON.stringify(S))}catch(e){}};
+const tot=t=>S.hands.filter(h=>h.t===t).reduce((a,h)=>a+h.p,0);
+
+function render(){
+  for(const t of [0,1]){
+    $("n"+t).value=S.names[t];$("s"+t).textContent=tot(t);
+    $("b"+t).style.width=Math.min(100,tot(t)/S.target*100)+"%";
+  }
+  const w=[0,1].filter(t=>tot(t)>=S.target);
+  const el=$("win");
+  if(w.length){const t=tot(0)>=tot(1)?0:1;el.style.display="block";el.textContent="🏆 ¡Ganó "+S.names[t]+"! ("+tot(t)+" pts)"}else el.style.display="none";
+  $("hist").innerHTML=S.hands.length?S.hands.map((h,i)=>"<div class='h'><span>Mano "+(i+1)+" · "+esc(S.names[h.t])+"</span><b>+"+h.p+"</b></div>").reverse().join(""):"<p class='note'>Aún no hay manos.</p>";
+  $("goals").innerHTML=[100,150,200,300,500].map(g=>"<button "+(g===S.target?"":"class='ghost' ")+"data-g='"+g+"'>"+g+"</button>").join("");
+  $("bonus").value=S.bonus;save();
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const open=id=>$(id).classList.add("on"),close=()=>document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{close();stopCam()});
+for(const t of [0,1])$("n"+t).oninput=e=>{S.names[t]=e.target.value;save()};
+
+let curT=0;
+function pickT(t){curT=t;$("tsel").innerHTML=[0,1].map(i=>"<button "+(i===t?"":"class='ghost' ")+"data-p='"+i+"'>"+esc(S.names[i])+"</button>").join("")}
+$("tsel").onclick=e=>{if(e.target.dataset.p!==undefined)pickT(+e.target.dataset.p)};
+function openAdd(t,v){pickT(t);$("addTitle").textContent="Sumar puntos";$("pts").value=v||"";
+  $("chips").innerHTML="<button data-b='"+S.bonus+"'>+ Bono "+S.bonus+"</button><button data-b='5'>+5</button><button data-b='10'>+10</button>";
+  open("addSheet");}
+document.querySelectorAll(".team button").forEach(b=>b.onclick=()=>openAdd(+b.dataset.t));
+$("chips").onclick=e=>{const b=e.target.dataset.b;if(b)$("pts").value=(+$("pts").value||0)+ +b};
+$("addOk").onclick=()=>{const p=+$("pts").value;if(p>0){S.hands.push({t:curT,p});render()}close()};
+$("undo").onclick=()=>{S.hands.pop();render()};
+$("reset").onclick=()=>{if($("reset").dataset.s){S.hands=[];delete $("reset").dataset.s;$("reset").textContent="Nueva partida";render()}else{$("reset").dataset.s=1;$("reset").textContent="¿Seguro? Toca otra vez";setTimeout(()=>{delete $("reset").dataset.s;$("reset").textContent="Nueva partida"},3000)}};
+$("cfg").onclick=()=>open("cfgSheet");
+$("goals").onclick=e=>{if(e.target.dataset.g){S.target=+e.target.dataset.g;render()}};
+$("bonus").onchange=e=>{S.bonus=+e.target.value||30;render()};
+
+/* ---------- Cámara ---------- */
+let stream=null,dark=true,count=0,raw=document.createElement("canvas"),hasSnap=false;
+const vid=$("vid"),view=$("view");
+function setMode(d){dark=d;$("mDark").style.background=d?"var(--btn)":"transparent";$("mDark").style.color=d?"var(--btnink)":"var(--ink)";
+  $("mLight").style.background=!d?"var(--btn)":"transparent";$("mLight").style.color=!d?"var(--btnink)":"var(--ink)";if(hasSnap)analyze()}
+$("mDark").onclick=()=>setMode(true);$("mLight").onclick=()=>setMode(false);
+$("sens").oninput=()=>{$("sv").textContent=$("sens").value;if(hasSnap)analyze()};$("sv").textContent=20;
+
+async function startCam(){
+  hasSnap=false;view.style.display="none";vid.style.display="block";$("cnt").style.display="none";$("useRow").style.display="none";
+  $("hint").textContent="Apunta a las fichas que quedaron, bien iluminadas y sin sombras.";
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});vid.srcObject=stream;await vid.play();$("snap").style.display=""}
+  catch(e){$("snap").style.display="none";vid.style.display="none";$("hint").textContent="No se pudo abrir la cámara en vivo. Usa «Tomar foto» para contar con una foto."}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+$("camBtn").onclick=()=>{open("camSheet");setMode(true);startCam()};
+$("snap").onclick=()=>{if(!vid.videoWidth)return;grab(vid,vid.videoWidth,vid.videoHeight)};
+$("photo").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{grab(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);e.target.value=""};
+function grab(src,w,h){const W=640,H=Math.round(h*W/w);raw.width=W;raw.height=H;raw.getContext("2d").drawImage(src,0,0,W,H);hasSnap=true;
+  vid.style.display="none";view.style.display="block";$("cnt").style.display="block";$("useRow").style.display="flex";analyze()}
+
+function analyze(){
+  const W=raw.width,H=raw.height,ctx=raw.getContext("2d"),d=ctx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  const I=new Float64Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=g[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+r}}
+  const R=22,C=+$("sens").value,m=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const x0=Math.max(0,x-R),x1=Math.min(W,x+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);
+    const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0],mean=s/((x1-x0)*(y1-y0)),v=g[y*W+x];
+    m[y*W+x]=dark?(v<mean-C):(v>mean+C)?1:0;
+  }
+  const seen=new Uint8Array(W*H),blobs=[],st=[];
+  for(let i=0;i<W*H;i++){if(!m[i]||seen[i])continue;
+    let a=0,sx=0,sy=0,x0=W,x1=0,y0=H,y1=0;st.length=0;st.push(i);seen[i]=1;
+    while(st.length){const p=st.pop(),x=p%W,y=(p-x)/W;a++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&m[p-1]&&!seen[p-1]){seen[p-1]=1;st.push(p-1)}if(x<W-1&&m[p+1]&&!seen[p+1]){seen[p+1]=1;st.push(p+1)}
+      if(y>0&&m[p-W]&&!seen[p-W]){seen[p-W]=1;st.push(p-W)}if(y<H-1&&m[p+W]&&!seen[p+W]){seen[p+W]=1;st.push(p+W)}}
+    const bw=x1-x0+1,bh=y1-y0+1,ar=bw/bh,fill=a/(bw*bh);
+    if(a>=18&&a<=1400&&ar>.6&&ar<1.65&&fill>.55)blobs.push({a,x:sx/a,y:sy/a,r:Math.sqrt(a/Math.PI)});
+  }
+  let keep=blobs;
+  if(blobs.length>2){const s=blobs.map(b=>b.a).sort((p,q)=>p-q),md=s[s.length>>1];keep=blobs.filter(b=>b.a>md*.4&&b.a<md*2.6)}
+  count=keep.length;
+  view.width=W;view.height=H;const v=view.getContext("2d");v.drawImage(raw,0,0);
+  v.lineWidth=3;v.strokeStyle="#ff2d55";v.fillStyle="rgba(255,45,85,.25)";
+  keep.forEach(b=>{v.beginPath();v.arc(b.x,b.y,b.r+3,0,7);v.fill();v.stroke()});
+  $("cnt").textContent=count;
+  $("hint").textContent=count?"Detecté "+count+" puntos. Si no cuadra, ajusta sensibilidad, cambia el tipo de ficha o corrige con +1 / −1.":"No detecté puntos. Prueba cambiar el tipo de ficha o la sensibilidad.";
+}
+$("plus").onclick=()=>{count++;$("cnt").textContent=count};
+$("minus").onclick=()=>{count=Math.max(0,count-1);$("cnt").textContent=count};
+$("use").onclick=()=>{const c=count;close();stopCam();
+  openAdd(tot(0)>=tot(1)?1:0,c)};
+
+render();
+</script>
+</body>
+</html>
